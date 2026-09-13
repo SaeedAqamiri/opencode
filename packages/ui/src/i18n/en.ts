@@ -201,6 +201,8 @@ export const dict: Record<string, string> = {
   "ui.message.copyResponse": "Copy response",
   "ui.message.saveLearnings": "Save learnings",
   "ui.message.copied": "Copied",
+  "ui.message.diagram": "Diagram",
+  "ui.message.code": "Code",
   "ui.message.duration.seconds": "{{count}}s",
   "ui.message.duration.minutesSeconds": "{{minutes}}m {{seconds}}s",
   "ui.message.interrupted": "Interrupted",

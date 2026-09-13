@@ -31,7 +31,9 @@ import {
 import { markdownBlockKey, type MarkdownToken } from "./markdown-worker-protocol"
 import { shouldResetCodeTokens, type RenderedCodeState } from "./markdown-code-state"
 import { getCachedMarkdown, sanitizeMarkdown, touchCachedMarkdown, type MarkdownCacheEntry } from "./markdown-cache"
+import { disposeMermaid, markMermaid } from "./markdown-mermaid"
 import { inlineCodeKind } from "./markdown-inline-code-kind"
+import { isMermaid } from "./markdown-stream"
 
 type RenderedBlock =
   | (MarkdownCacheEntry & { key: string; mode: Exclude<Block["mode"], "code"> })
@@ -130,6 +132,37 @@ function createCopyButton(labels: CopyLabels) {
   return host
 }
 
+function createMermaidTarget() {
+  const target = document.createElement("div")
+  target.setAttribute("data-mermaid-target", "")
+  return target
+}
+
+function createMermaidToggle() {
+  const host = document.createElement("div")
+  host.setAttribute("data-slot", "mermaid-toggle")
+  for (const view of ["diagram", "code"]) {
+    const button = document.createElement("button")
+    button.type = "button"
+    button.dataset.mermaidViewButton = view
+    host.appendChild(button)
+  }
+  return host
+}
+
+function updateMermaidToggles(root: HTMLDivElement, diagram: string, code: string) {
+  root.querySelectorAll<HTMLElement>('[data-slot="mermaid-toggle"]').forEach((toggle) => {
+    const host = toggle.closest('[data-component="markdown-code"]')
+    const view = host?.getAttribute("data-mermaid-view") === "code" ? "code" : "diagram"
+    toggle.querySelectorAll<HTMLElement>("[data-mermaid-view-button]").forEach((button) => {
+      const value = button.dataset.mermaidViewButton
+      button.textContent = value === "code" ? code : diagram
+      if (value === view) button.setAttribute("data-active", "true")
+      else button.removeAttribute("data-active")
+    })
+  })
+}
+
 function MarkdownCopyButton(props: { labels: Accessor<CopyLabels>; copied: Accessor<boolean> }) {
   const label = () => (props.copied() ? props.labels().copied : props.labels().copy)
   return (
@@ -208,18 +241,28 @@ function applyCodeMetadata(wrapper: HTMLElement, language: string | undefined) {
 function ensureCodeWrapper(block: HTMLPreElement, labels: CopyLabels) {
   const parent = block.parentElement
   if (!parent) return
+  const language = codeLanguage(block)
   const wrapped = parent.getAttribute("data-component") === "markdown-code"
   if (!wrapped) {
     const wrapper = document.createElement("div")
     wrapper.setAttribute("data-component", "markdown-code")
-    applyCodeMetadata(wrapper, codeLanguage(block))
+    applyCodeMetadata(wrapper, language)
     parent.replaceChild(wrapper, block)
     wrapper.appendChild(block)
+    if (isMermaid(language)) {
+      wrapper.appendChild(createMermaidTarget())
+      wrapper.appendChild(createMermaidToggle())
+    }
     wrapper.appendChild(createCopyButton(labels))
     return
   }
 
-  applyCodeMetadata(parent, codeLanguage(block))
+  applyCodeMetadata(parent, language)
+
+  if (isMermaid(language)) {
+    if (!parent.querySelector("[data-mermaid-target]")) parent.appendChild(createMermaidTarget())
+    if (!parent.querySelector('[data-slot="mermaid-toggle"]')) parent.appendChild(createMermaidToggle())
+  }
 
   const buttons = Array.from(parent.querySelectorAll('[data-slot="markdown-copy-button"]')).filter(
     (el): el is HTMLButtonElement => el instanceof HTMLButtonElement,
@@ -297,6 +340,13 @@ function setupCodeCopy(root: HTMLDivElement, getLabels: () => CopyLabels) {
   const handleClick = async (event: MouseEvent) => {
     const target = event.target
     if (!(target instanceof Element)) return
+
+    const toggle = target.closest("[data-mermaid-view-button]")
+    if (toggle instanceof HTMLElement) {
+      const host = toggle.closest('[data-component="markdown-code"]')
+      host?.setAttribute("data-mermaid-view", toggle.dataset.mermaidViewButton ?? "diagram")
+      return
+    }
 
     const button = target.closest('[data-slot="markdown-copy-button"]')
     if (!(button instanceof HTMLElement)) return
@@ -501,6 +551,7 @@ export function Markdown(
     if (isServer) return
     if (content.length === 0) {
       disposeCopyButtons(container)
+      container.querySelectorAll<HTMLElement>('[data-component="markdown-code"]').forEach(disposeMermaid)
       container.innerHTML = ""
       return
     }
@@ -516,10 +567,13 @@ export function Markdown(
     activeCodeKeys.clear()
     nextCodeKeys.forEach((key) => activeCodeKeys.add(key))
     content.forEach((block, index) => updateBlock(container, index, block, labels))
+    updateMermaidToggles(container, i18n.t("ui.message.diagram"), i18n.t("ui.message.code"))
+    markMermaid(container)
     while (container.children.length > content.length) {
       const child = container.lastElementChild
       if (!child) break
       disposeCopyButtons(child)
+      child.querySelectorAll<HTMLElement>('[data-component="markdown-code"]').forEach(disposeMermaid)
       child.remove()
     }
     container
@@ -534,6 +588,7 @@ export function Markdown(
 
   onCleanup(() => {
     if (copyCleanup) copyCleanup()
+    root()?.querySelectorAll<HTMLElement>('[data-component="markdown-code"]').forEach(disposeMermaid)
     disposeMarkdownProjection(owner)
     activeCodeKeys.forEach(disposeCode)
     completedCode.clear()
@@ -626,7 +681,10 @@ function updateBlock(container: HTMLDivElement, index: number, block: RenderedBl
       return true
     },
     onBeforeNodeDiscarded: (node) => {
-      if (node instanceof Element) disposeCopyButtons(node)
+      if (node instanceof Element) {
+        disposeCopyButtons(node)
+        node.querySelectorAll<HTMLElement>('[data-component="markdown-code"]').forEach(disposeMermaid)
+      }
       return true
     },
   })
@@ -649,7 +707,13 @@ function updateCodeBlock(
   const code = existing?.querySelector("code")
   if (code instanceof HTMLElement) {
     const wrapper = code.closest('[data-component="markdown-code"]')
-    if (wrapper instanceof HTMLElement) applyCodeMetadata(wrapper, block.language)
+    if (wrapper instanceof HTMLElement) {
+      applyCodeMetadata(wrapper, block.language)
+      if (block.complete && isMermaid(block.language)) {
+        if (!wrapper.querySelector("[data-mermaid-target]")) wrapper.appendChild(createMermaidTarget())
+        if (!wrapper.querySelector('[data-slot="mermaid-toggle"]')) wrapper.appendChild(createMermaidToggle())
+      }
+    }
     code.className = `language-${block.language}`
     const previous = renderedCodeTokens.get(next)
     const reset = shouldResetCodeTokens(previous, {
@@ -688,6 +752,10 @@ function updateCodeBlock(
   ;[...block.stable, ...block.unstable].map(createTokenSpan).forEach((span) => codeElement.appendChild(span))
   pre.appendChild(codeElement)
   wrapper.appendChild(pre)
+  if (block.complete && isMermaid(block.language)) {
+    wrapper.appendChild(createMermaidTarget())
+    wrapper.appendChild(createMermaidToggle())
+  }
   wrapper.appendChild(createCopyButton(labels))
   next.appendChild(wrapper)
   renderedCodeTokens.set(next, {
@@ -699,6 +767,7 @@ function updateCodeBlock(
   })
   if (current) {
     disposeCopyButtons(current)
+    current.querySelectorAll<HTMLElement>('[data-component="markdown-code"]').forEach(disposeMermaid)
     current.replaceWith(next)
     return
   }

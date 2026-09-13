@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { canReusePendingBlock } from "./markdown-projection"
-import { project, stream } from "./markdown-stream"
+import { isMermaid, project, stream } from "./markdown-stream"
 
 describe("markdown stream", () => {
   test("heals incomplete emphasis while streaming", () => {
@@ -227,5 +227,13 @@ describe("markdown stream", () => {
       language: "ts",
       complete: true,
     })
+  })
+
+  test("detects mermaid fences case-insensitively", () => {
+    expect(isMermaid("mermaid")).toBe(true)
+    expect(isMermaid("Mermaid")).toBe(true)
+    expect(isMermaid("mermaid ")).toBe(false)
+    expect(isMermaid("ts")).toBe(false)
+    expect(isMermaid(undefined)).toBe(false)
   })
 })

@@ -35,6 +35,8 @@ const projectQueue = createLatestWorkerQueue<Extract<MarkdownWorkerRequest, { ty
   dispose: (key) => void projections.delete(key),
 })
 const parser = createMarkdownParser(async (code, language) => {
+  if (language.toLowerCase() === "mermaid")
+    return `<pre class="shiki OpenCode"><code class="language-mermaid">${escape(code)}</code></pre>`
   const instance = await getHighlighter()
   const name = language in bundledLanguages ? language : "text"
   if (!instance.getLoadedLanguages().includes(name))
@@ -142,6 +144,15 @@ async function highlight(request: Extract<MarkdownWorkerRequest, { type: "highli
 
 function getHighlighter() {
   return (highlighter ??= createHighlighter({ themes: [OpenCodeTheme], langs: [] }))
+}
+
+function escape(text: string) {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
 }
 
 function post(response: MarkdownWorkerResponse) {

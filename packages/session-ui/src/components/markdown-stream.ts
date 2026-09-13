@@ -50,6 +50,10 @@ function heal(text: string) {
   return remend(text, { linkMode: "text-only" })
 }
 
+export function isMermaid(language: string | undefined) {
+  return language?.toLowerCase() === "mermaid"
+}
+
 export function stream(text: string, live: boolean): Block[] {
   if (!live) return completedProjection(text).blocks
   if (refs(text)) return [{ raw: text, src: heal(text), mode: "live" }] satisfies Block[]
