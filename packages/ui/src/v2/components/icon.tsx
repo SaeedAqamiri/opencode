@@ -49,6 +49,14 @@ const icons = {
     viewBox: "0 0 16 16",
     body: `<path d="M8 2.88867V13.1109" stroke="currentColor" stroke-linejoin="round"/><path d="M2.88867 8H13.1109" stroke="currentColor" stroke-linejoin="round"/>`,
   },
+  mic: {
+    viewBox: "0 0 16 16",
+    body: `<path d="M8 1.5C9.38071 1.5 10.5 2.61929 10.5 4V7C10.5 8.38071 9.38071 9.5 8 9.5C6.61929 9.5 5.5 8.38071 5.5 7V4C5.5 2.61929 6.61929 1.5 8 1.5Z" stroke="currentColor"/><path d="M3.5 7.5C3.5 9.98528 5.51472 12 8 12C10.4853 12 12.5 9.98528 12.5 7.5" stroke="currentColor" stroke-linecap="round"/><path d="M8 12V14.5M5.5 14.5H10.5" stroke="currentColor" stroke-linecap="round"/>`,
+  },
+  power: {
+    viewBox: "0 0 16 16",
+    body: `<path d="M8 1.8V7.5" stroke="currentColor" stroke-linecap="round"/><path d="M4.55 3.9C3.035 5.02 2.05 6.84 2.05 8.89C2.05 12.27 4.79 15 8.16 15C11.54 15 14.28 12.27 14.28 8.89C14.28 6.84 13.29 5.02 11.78 3.9" stroke="currentColor" stroke-linecap="round"/>`,
+  },
   "settings-gear": {
     viewBox: "0 0 16 16",
     body: `<path d="M7.99998 1.3335L14 4.66683V11.3335L7.99998 14.6668L2 11.3335V4.66683L7.99998 1.3335Z" stroke="currentColor"/><path d="M9.99998 8.00016C9.99998 9.10476 9.10458 10.0002 7.99998 10.0002C6.89538 10.0002 5.99998 9.10476 5.99998 8.00016C5.99998 6.89556 6.89538 6.00016 7.99998 6.00016C9.10458 6.00016 9.99998 6.89556 9.99998 8.00016Z" stroke="currentColor"/>`,

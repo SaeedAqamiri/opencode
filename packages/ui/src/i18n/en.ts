@@ -138,6 +138,14 @@ export const dict: Record<string, string> = {
   "ui.promptInput.chooseVariant": "Choose model variant",
   "ui.promptInput.send": "Send",
   "ui.promptInput.stop": "Stop",
+  "ui.promptInput.voiceRecord": "Record voice message",
+  "ui.promptInput.voiceStop": "Stop recording",
+  "ui.promptInput.voiceTranscribing": "Transcribing...",
+  "ui.promptInput.voiceEmpty": "No speech detected in the recording",
+  "ui.promptInput.voiceFailed": "Voice transcription failed",
+  "ui.promptInput.whisperLoad": "Start whisper model",
+  "ui.promptInput.whisperUnload": "Stop whisper model",
+  "ui.promptInput.whisperStarting": "Whisper model is starting...",
 
   "ui.tabs.close": "Close tab",
 
