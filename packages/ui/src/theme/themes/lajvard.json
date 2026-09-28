@@ -1,0 +1,59 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Lajvard",
+  "id": "lajvard",
+  "light": {
+    "palette": {
+      "neutral": "#F2F0E9",
+      "ink": "#1B2A4A",
+      "primary": "#0F9B8E",
+      "accent": "#C94F46",
+      "success": "#1F8F5F",
+      "warning": "#B07A18",
+      "error": "#C43D4B",
+      "info": "#2E6FD8",
+      "interactive": "#0F9B8E",
+      "diffAdd": "#1F8F5F",
+      "diffDelete": "#C43D4B"
+    },
+    "overrides": {
+      "syntax-comment": "#7A8AA6",
+      "syntax-keyword": "#C0447E",
+      "syntax-string": "#0E7A5F",
+      "syntax-primitive": "#2E6FD8",
+      "syntax-property": "#1D6FB8",
+      "syntax-type": "#0F766E",
+      "syntax-constant": "#2E6FD8"
+    },
+    "v2Overrides": {
+      "v2-text-text-code-accent": "#0C8A64"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#0E1A30",
+      "ink": "#E6EDF7",
+      "primary": "#2DD4BF",
+      "accent": "#F0716A",
+      "success": "#54C997",
+      "warning": "#F2C14E",
+      "error": "#EF5964",
+      "info": "#5BA8F5",
+      "interactive": "#2DD4BF",
+      "diffAdd": "#54C997",
+      "diffDelete": "#EF5964"
+    },
+    "overrides": {
+      "syntax-comment": "#6E86AC",
+      "syntax-keyword": "#F58FC6",
+      "syntax-string": "#7BE8B8",
+      "syntax-primitive": "#7DCFFF",
+      "syntax-property": "#89DDFF",
+      "syntax-type": "#2DD4BF",
+      "syntax-constant": "#5BA8F5"
+    },
+    "v2Overrides": {
+      "v2-text-text-code-accent": "#7BE8B8"
+    }
+  }
+}

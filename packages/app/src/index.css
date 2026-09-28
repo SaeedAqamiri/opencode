@@ -3,6 +3,97 @@
 @import "@opencode-ai/ui/v2/styles/tailwind.css";
 @import "tw-animate-css";
 
+/* Root zoom scales the whole app; percentages track the zoomed viewport,
+   viewport units (vh/dvh) do not — so heights must chain through %, never vh. */
+html,
+body {
+  height: 100%;
+}
+
+html {
+  zoom: var(--app-zoom, 1);
+}
+
+/* Floating portals (menus, selects, tooltips, toasts) mount to <body>. Under root
+   zoom their floating-ui coordinates land Z× off-screen; inverse-zoom the portal
+   layer so the net scale is 1 and coordinates line up again. */
+body > :not(#root) {
+  zoom: calc(1 / var(--app-zoom, 1));
+}
+
+/* Lajvard: green inline-code chips, teal-washed code blocks, rose blockquotes.
+   Scoped overrides so other themes keep their stock grays. */
+[data-theme="lajvard"] [data-component="markdown"] {
+  --markdown-inline-code-bg-mix: 16%;
+  --markdown-shell-code-background: color-mix(in oklch, var(--v2-blue-400) 6%, var(--v2-background-bg-layer-02));
+  --markdown-shell-code-border: color-mix(in oklch, var(--v2-blue-400) 25%, var(--v2-border-border-muted));
+}
+
+[data-theme="lajvard"] [data-component="markdown"] :not(pre) > code {
+  color: var(--markdown-inline-code-color);
+  background: color-mix(in oklch, var(--markdown-inline-code-color) var(--markdown-inline-code-bg-mix), transparent);
+}
+
+[data-theme="lajvard"] [data-component="markdown"] blockquote {
+  border-inline-start-color: color-mix(in oklch, var(--v2-purple-500) 65%, transparent);
+  color: var(--v2-purple-500);
+}
+
+[data-theme="lajvard"][data-color-scheme="light"] [data-component="markdown"] blockquote {
+  color: var(--v2-purple-800);
+}
+
+/* Lajvard: pale-blue reasoning summaries, pink tool call headers */
+[data-theme="lajvard"] [data-component="reasoning-part"],
+[data-theme="lajvard"] [data-component="reasoning-part"] [data-component="markdown"],
+[data-theme="lajvard"] [data-component="reasoning-part"] [data-component="markdown"] strong,
+[data-theme="lajvard"] [data-component="reasoning-part"] [data-component="markdown"] b {
+  color: var(--v2-pink-300);
+}
+
+[data-theme="lajvard"] [data-component="tool-trigger"] [data-slot="basic-tool-tool-title"] {
+  color: var(--v2-purple-200);
+}
+
+[data-theme="lajvard"] [data-component="tool-trigger"] [data-slot="basic-tool-tool-title"].agent-title {
+  color: var(--v2-purple-200);
+}
+
+[data-theme="lajvard"] [data-component="tool-trigger"] [data-slot="basic-tool-tool-subtitle"] {
+  color: var(--v2-purple-300);
+}
+
+[data-theme="lajvard"] [data-component="tool-trigger"] [data-slot="basic-tool-tool-subtitle"].clickable:hover {
+  color: var(--v2-purple-300);
+}
+
+[data-theme="lajvard"][data-color-scheme="light"] [data-component="reasoning-part"],
+[data-theme="lajvard"][data-color-scheme="light"] [data-component="reasoning-part"] [data-component="markdown"],
+[data-theme="lajvard"][data-color-scheme="light"] [data-component="reasoning-part"] [data-component="markdown"] strong,
+[data-theme="lajvard"][data-color-scheme="light"] [data-component="reasoning-part"] [data-component="markdown"] b {
+  color: var(--v2-pink-600);
+}
+
+[data-theme="lajvard"][data-color-scheme="light"] [data-component="tool-trigger"] [data-slot="basic-tool-tool-title"],
+[data-theme="lajvard"][data-color-scheme="light"] [data-component="tool-trigger"] [data-slot="basic-tool-tool-title"].agent-title {
+  color: var(--v2-purple-500);
+}
+
+[data-theme="lajvard"][data-color-scheme="light"] [data-component="tool-trigger"] [data-slot="basic-tool-tool-subtitle"],
+[data-theme="lajvard"][data-color-scheme="light"] [data-component="tool-trigger"] [data-slot="basic-tool-tool-subtitle"].clickable:hover {
+  color: var(--v2-purple-500);
+}
+
+/* Lajvard: soft pink backdrop for expanded tool sections */
+[data-theme="lajvard"] [data-component="collapsible"].tool-collapsible [data-slot="collapsible-content"] {
+  background: color-mix(in oklch, var(--v2-purple-300) 9%, transparent);
+  border-radius: 10px;
+}
+
+[data-theme="lajvard"][data-color-scheme="light"] [data-component="collapsible"].tool-collapsible [data-slot="collapsible-content"] {
+  background: color-mix(in oklch, var(--v2-purple-400) 12%, transparent);
+}
+
 @font-face {
   font-family: "JetBrainsMono Nerd Font Mono";
   src: url("/assets/JetBrainsMonoNerdFontMono-Regular.woff2") format("woff2");
@@ -17,10 +108,17 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/assets/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
 @media (display-mode: standalone) {
   /* WebKit excludes safe-area insets from dvh in installed apps. */
   #root {
-    height: 100vh;
+    height: 100%;
   }
 }
 

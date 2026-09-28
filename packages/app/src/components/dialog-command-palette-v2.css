@@ -6,14 +6,15 @@
    top stays put while the content-driven height grows and shrinks. */
 [data-component="dialog-v2"]:has(.command-palette-v2) {
   align-items: flex-start;
+  container-type: size;
 }
 
 [data-component="dialog-v2"]:has(.command-palette-v2) [data-slot="dialog-container"] {
-  width: min(calc(100vw - 24px), 640px);
+  width: min(calc(100cqw - 24px), 640px);
   height: auto;
   min-height: 280px;
-  max-height: min(calc(100vh - 96px), 480px);
-  margin-top: max(48px, calc((100vh - 480px) / 2));
+  max-height: min(calc(100cqh - 96px), 480px);
+  margin-top: max(48px, calc((100cqh - 480px) / 2));
   border-radius: 12px;
   background: var(--v2-background-bg-base);
   box-shadow: var(--v2-elevation-floating);

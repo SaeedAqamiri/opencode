@@ -83,8 +83,8 @@ export function TabsInfoPopup() {
                 bottom: "0",
                 "inset-inline-end": "0",
                 "inset-inline-start": "auto",
-                "max-height": "100vh",
-                "max-width": "100vw",
+                "max-height": "100%",
+                "max-width": "100%",
                 "border-radius": "0",
               }
             : undefined

@@ -932,6 +932,8 @@ export const dict = {
   "settings.general.row.colorScheme.description": "انتخاب کنید که آیا OpenCode از تم سیستمی، روشن یا تیره پیروی می کند",
   "settings.general.row.theme.title": "موضوع",
   "settings.general.row.theme.description": "نحوه مضمون سازی OpenCode را سفارشی کنید.",
+  "settings.general.row.fontSize.title": "اندازه فونت",
+  "settings.general.row.fontSize.description": "تنظیم اندازه متن در سراسر برنامه",
   "settings.general.row.font.title": "فونت کد",
   "settings.general.row.font.description": "فونت مورد استفاده در بلوک های کد را سفارشی کنید",
   "settings.general.row.terminalFont.title": "فونت ترمینال",

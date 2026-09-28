@@ -28,6 +28,7 @@ import {
 import "./settings-v2.css"
 
 const schemeOptions: ("system" | "light" | "dark")[] = ["system", "light", "dark"]
+const fontSizeOptions = [12, 13, 14, 16, 18, 20]
 const fontSettings = {
   ui: {
     action: "settings-ui-font",
@@ -166,6 +167,23 @@ const AppearanceSection: Component<{ controller: AppearanceSettingsController }>
             value={(option) => option.id}
             label={(option) => option.name}
             onSelect={props.controller.theme.select}
+          />
+        </SettingsRowV2>
+
+        <SettingsRowV2
+          title={language.t("settings.general.row.fontSize.title")}
+          description={language.t("settings.general.row.fontSize.description")}
+        >
+          <SelectV2
+            appearance="inline"
+            data-action="settings-font-size"
+            options={fontSizeOptions}
+            current={fontSizeOptions.find((option) => option === props.controller.fontSize.current()) ?? 16}
+            placement="bottom-end"
+            gutter={6}
+            value={(option) => String(option)}
+            label={(option) => `${option}px`}
+            onSelect={(option) => option && props.controller.fontSize.select(option)}
           />
         </SettingsRowV2>
 

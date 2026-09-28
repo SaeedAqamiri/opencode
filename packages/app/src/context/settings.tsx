@@ -132,10 +132,11 @@ export function resolveNewLayoutDesigns(retired: boolean, preference: boolean | 
 }
 
 const monoFallback =
-  'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace'
-const sansFallback = 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+  'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", "Vazirmatn", monospace'
+const sansFallback =
+  'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Vazirmatn", sans-serif'
 const terminalFallback =
-  '"JetBrainsMono Nerd Font Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace'
+  '"JetBrainsMono Nerd Font Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", "Vazirmatn", monospace'
 
 const monoBase = monoFallback
 const sansBase = sansFallback
@@ -197,7 +198,7 @@ const defaultSettings: Settings = {
     mobileTitlebarPosition: "top",
   },
   appearance: {
-    fontSize: 14,
+    fontSize: 16,
     mono: "",
     sans: "",
     terminal: "",
@@ -348,6 +349,9 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
       const root = document.documentElement
       root.style.setProperty("--font-family-mono", monoFontFamily(store.appearance?.mono))
       root.style.setProperty("--font-family-sans", sansFontFamily(store.appearance?.sans))
+      const fontSize = store.appearance?.fontSize ?? defaultSettings.appearance.fontSize
+      // 14px is the base design size everything else scales from
+      root.style.setProperty("--app-zoom", String(Math.min(Math.max(fontSize / 14, 0.5), 2)))
     })
 
     createEffect(() => {
