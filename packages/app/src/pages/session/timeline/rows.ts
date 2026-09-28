@@ -190,7 +190,9 @@ export namespace Timeline {
       assistantGroupIndex += 1
     })
 
-    if (isActive && status === "busy" && !error && (showReasoning ? assistantPartRefs.length === 0 : true)) {
+    // Only show the thinking shimmer before any renderable part arrives, so it
+    // does not linger under tool calls or streaming text once work is visible.
+    if (isActive && status === "busy" && !error && assistantPartRefs.length === 0) {
       const heading = assistantMessages
         .flatMap((message) => getMessageParts(message.id))
         .map((part) => (part.type === "reasoning" && part.text ? reasoningHeading(part.text) : undefined))

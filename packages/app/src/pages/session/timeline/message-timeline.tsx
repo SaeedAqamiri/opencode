@@ -630,6 +630,18 @@ export function MessageTimeline(props: {
     props.onMarkScrollGesture(event.currentTarget)
   }
 
+  let remeasureTimer: ReturnType<typeof setTimeout> | undefined
+  // Cached virtual sizes can go stale when row content shrinks after its last
+  // measurement (collapsed sections, finished streams), leaving dead gaps.
+  // Re-measure mounted rows once scrolling settles.
+  const remeasureMountedRows = () => {
+    const root = listRoot()
+    if (!root) return
+    for (const element of root.querySelectorAll<HTMLDivElement>("[data-index]")) {
+      if (element.isConnected) virtualizer.measureElement(element)
+    }
+  }
+
   const handleListScroll = (event: Event & { currentTarget: HTMLDivElement }) => {
     if (prependLoading) updatePrependAnchor()
     props.onScheduleScrollState(event.currentTarget)
@@ -638,9 +650,12 @@ export function MessageTimeline(props: {
     props.onUserScroll()
     props.onAutoScrollHandleScroll()
     props.onMarkScrollGesture(event.currentTarget)
+    clearTimeout(remeasureTimer)
+    remeasureTimer = setTimeout(remeasureMountedRows, 250)
   }
 
   onCleanup(() => {
+    clearTimeout(remeasureTimer)
     props.setScrollRef(undefined)
   })
 
