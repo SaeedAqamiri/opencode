@@ -1,6 +1,17 @@
-import { Config as EffectConfig, Context, Effect, Layer } from "effect"
+import { Config as EffectConfig, Context, Effect, Layer, Schema } from "effect"
 import { HttpApiBuilder, OpenApi } from "effect/unstable/httpapi"
-import { HttpClient, HttpMiddleware, HttpRouter, HttpServer, HttpServerResponse } from "effect/unstable/http"
+import {
+  HttpClient,
+  HttpMiddleware,
+  HttpRouter,
+  HttpServer,
+  HttpServerRequest,
+  HttpServerResponse,
+} from "effect/unstable/http"
+import { execFile } from "node:child_process"
+import { homedir } from "node:os"
+import { join } from "node:path"
+import { promisify } from "node:util"
 import * as Socket from "effect/unstable/socket/Socket"
 import { FSUtil } from "@opencode-ai/core/fs-util"
 import * as Observability from "@opencode-ai/core/observability"
@@ -191,6 +202,39 @@ const docRoute = HttpRouter.use((router) => router.add("GET", "/doc", () => Effe
   Layer.provide(authOnlyRouterLayer),
 )
 
+const BrowserVisibilityInput = Schema.Struct({
+  action: Schema.Literals(["show", "hide", "toggle", "status"]),
+})
+
+const browserScript = () =>
+  process.env.HAYULA_BROWSER_VISIBILITY_SCRIPT ??
+  join(homedir(), "hayula", "browser", "scripts", "browser-visibility.sh")
+
+const execFileAsync = promisify(execFile)
+
+const browserRoute = HttpRouter.use((router) =>
+  router.add("POST", "/browser/visibility", () =>
+    Effect.gen(function* () {
+      const input = yield* HttpServerRequest.schemaBodyJson(BrowserVisibilityInput).pipe(
+        Effect.catch(() => Effect.succeed(undefined)),
+      )
+      if (!input) return HttpServerResponse.jsonUnsafe({ error: "invalid action" }, { status: 400 })
+
+      const output = yield* Effect.tryPromise({
+        try: async () => {
+          const { stdout, stderr } = await execFileAsync("bash", [browserScript(), input.action], {
+            timeout: 15000,
+          })
+          return (stdout || stderr || "").trim()
+        },
+        catch: (error) => new Error(error instanceof Error ? error.message : String(error)),
+      }).pipe(Effect.catch((error) => Effect.succeed(`error: ${error.message}`)))
+
+      return HttpServerResponse.jsonUnsafe({ action: input.action, output })
+    }),
+  ),
+).pipe(Layer.provide(authOnlyRouterLayer))
+
 const uiRoute = HttpRouter.use((router) =>
   Effect.gen(function* () {
     const fs = yield* FSUtil.Service
@@ -280,6 +324,7 @@ export function createRoutes(
     instanceRoutes,
     serverRoutes,
     docRoute,
+    browserRoute,
     uiRoute,
   ).pipe(
     Layer.provide([
